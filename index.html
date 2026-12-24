@@ -11,9 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #161513;
-      --surface: #1b1916;
-      --border: #4b4036;
+      --surface: #1b1e22;
+      --border: #454c52;
       --accent: #c47a4b;
       --accent-hover: #e0a16d;
       --muted: #b8ada0;
@@ -26,7 +25,11 @@
       display: grid;
       place-items: center;
       padding: 2rem;
-      background: var(--bg) url("rivet.jpeg") center / cover no-repeat;
+      background-color: var(--surface);
+      background-image: url("rivet.jpeg");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: min(100vw, 768px, 75vh) auto;
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
