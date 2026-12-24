@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radioskugga — Music, Audio & Lyrics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Instrument Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#0f110d',      // Deep warm charcoal-olive background
+                        surface: '#171a13',       // Warm olive-tinted card surface
+                        surfaceHover: '#21261b',  // Sunlit dark moss hover state
+                        borderSubtle: '#2c3324',  // Warm lichen-olive border
+                        amberGlow: '#92a655',     // Warm sunlit moss / chartreuse-olive accent
+                        amberSoft: '#c4d38c',     // Warm golden sage highlight
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styling for sleek range sliders (scrubber & volume) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 9999px;
+            background: #2c3324;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4px;
+            background-color: #92a655;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 4px;
+            border-radius: 9999px;
+            background: #2c3324;
+        }
+        input[type="range"]::-moz-range-thumb {
+            background-color: #92a655;
+            border: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+        }
+
+        /* Subtle playing visualizer animation */
+        @keyframes pulseBar {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .eq-bar {
+            width: 3px;
+            background-color: #92a655;
+            border-radius: 2px;
+            height: 4px;
+        }
+        .playing .eq-bar:nth-child(1) { animation: pulseBar 0.7s ease-in-out infinite; }
+        .playing .eq-bar:nth-child(2) { animation: pulseBar 0.5s ease-in-out infinite 0.15s; }
+        .playing .eq-bar:nth-child(3) { animation: pulseBar 0.8s ease-in-out infinite 0.3s; }
+
+        /* Smooth accordion transition for lyrics */
+        .lyrics-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s ease-out;
+        }
+        .lyrics-content.open {
+            grid-template-rows: 1fr;
+        }
+        .lyrics-inner {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-zinc-200 font-sans antialiased selection:bg-amberGlow/30 selection:text-amberSoft pb-28">
+
+    <!-- =================================================================
+         NAVIGATION BAR
+         ================================================================= -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-obsidian/80 border-b border-borderSubtle">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Brand / Artist Name -->
+            <a href="#" class="font-serif text-2xl tracking-wide text-zinc-100 hover:text-amberGlow transition-colors">
+                Radioskugga<span class="text-amberGlow">.</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden sm:flex items-center gap-8 text-sm text-zinc-400">
+                <a href="#music" class="hover:text-amberGlow transition-colors">Music</a>
+                <a href="#lyrics" class="hover:text-amberGlow transition-colors">Lyrics</a>
+                <a href="#events" class="hover:text-amberGlow transition-colors">Events</a>
+                <a href="#about" class="hover:text-amberGlow transition-colors">About</a>
+                <a href="#contact" class="hover:text-amberGlow transition-colors">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="sm:hidden p-2 text-zinc-400 hover:text-white" aria-label="Toggle menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobileMenu" class="hidden sm:hidden border-t border-borderSubtle bg-surface px-6 py-4 flex flex-col gap-3 text-sm text-zinc-300">
+            <a href="#music" class="hover:text-amberGlow py-1">Music</a>
+            <a href="#lyrics" class="hover:text-amberGlow py-1">Lyrics</a>
+            <a href="#events" class="hover:text-amberGlow py-1">Events</a>
+            <a href="#about" class="hover:text-amberGlow py-1">About</a>
+            <a href="#contact" class="hover:text-amberGlow py-1">Contact</a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6">
+
+        <!-- =================================================================
+             HERO SECTION
+             ================================================================= -->
+        <section class="py-20 sm:py-28 border-b border-borderSubtle">
+            <div class="max-w-2xl">
+                <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-4 font-medium">Independent Musician &amp; Producer</p>
+                <h1 class="font-serif text-5xl sm:text-7xl text-zinc-100 leading-[1.08] mb-6">
+                    Late-night sketches, <span class="italic text-amberSoft">analog warmth</span>, and raw lyrics.
+                </h1>
+                <p class="text-zinc-400 text-base sm:text-lg leading-relaxed mb-8">
+                    Welcome to my digital archive. Stream unreleased demos, download high-quality audio files directly, and read the stories behind every track.
+                </p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button id="heroPlayBtn" class="inline-flex items-center gap-2.5 bg-amberGlow hover:bg-amberSoft text-obsidian font-medium text-sm px-6 py-3 rounded-full transition-all active:scale-95">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Play Latest Track
+                    </button>
+                    <a href="#lyrics" class="inline-flex items-center gap-2 border border-borderSubtle hover:border-zinc-500 text-zinc-300 hover:text-white text-sm px-6 py-3 rounded-full transition-colors">
+                        Read Lyrics
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             MUSIC SECTION (TRACKLIST + DOWNLOADS)
+             ================================================================= -->
+        <section id="music" class="py-20 border-b border-borderSubtle">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-2">Discography</p>
+                    <h2 class="font-serif text-4xl text-zinc-100">Music &amp; Demos</h2>
+                </div>
+                <p class="text-xs text-zinc-500 max-w-xs">
+                    Previewing synthesized ambient audio out of the box. Swap in your own <code class="text-zinc-400">.mp3</code> or <code class="text-zinc-400">.wav</code> files inside the script below.
+                </p>
+            </div>
+
+            <!-- Tracklist Container (Populated by JS) -->
+            <div id="trackList" class="divide-y divide-borderSubtle border border-borderSubtle rounded-2xl bg-surface/60 overflow-hidden">
+                <!-- Tracks injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             LYRICS SECTION (EXPANDABLE CARDS)
+             ================================================================= -->
+        <section id="lyrics" class="py-20 border-b border-borderSubtle">
+            <div class="mb-10">
+                <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-2">Notebook</p>
+                <h2 class="font-serif text-4xl text-zinc-100">Lyrics</h2>
+            </div>
+
+            <!-- Lyrics Cards Container (Populated by JS) -->
+            <div id="lyricsList" class="grid grid-cols-1 gap-4">
+                <!-- Lyrics cards injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             EVENTS SECTION (UPCOMING SHOWS & LISTENING SESSIONS)
+             ================================================================= -->
+        <section id="events" class="py-20 border-b border-borderSubtle">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-2">Live &amp; Listening</p>
+                    <h2 class="font-serif text-4xl text-zinc-100">Events</h2>
+                </div>
+                <p class="text-xs text-zinc-500 max-w-xs">
+                    Edit or add upcoming shows, live sets, and listening sessions in the <code class="text-zinc-400">EVENTS</code> array inside the script below.
+                </p>
+            </div>
+
+            <!-- Events Container (Populated by JS) -->
+            <div id="eventsList" class="divide-y divide-borderSubtle border border-borderSubtle rounded-2xl bg-surface/60 overflow-hidden">
+                <!-- Events injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ABOUT & CONTACT SECTION
+             ================================================================= -->
+        <section id="about" class="py-20 grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-2">About</p>
+                <h2 class="font-serif text-4xl text-zinc-100 mb-5">The Artist</h2>
+                <p class="text-zinc-400 leading-relaxed mb-4">
+                    Based in a small bedroom studio, Radioskugga blends dusty cassette textures, soft piano chords, and introspective songwriting. Every song is written, recorded, and mixed independently.
+                </p>
+                <p class="text-zinc-400 leading-relaxed">
+                    This site is built as a quiet home away from algorithms—a place to share rough demos, finished masters, and honest lyric sheets directly with listeners.
+                </p>
+            </div>
+
+            <div id="contact" class="flex flex-col justify-between bg-surface border border-borderSubtle rounded-2xl p-8">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-amberGlow mb-2">Connect</p>
+                    <h2 class="font-serif text-3xl text-zinc-100 mb-3">Contact &amp; Socials</h2>
+                    <p class="text-sm text-zinc-400 mb-6">
+                        For collaborations, licensing, or just to say hello, reach out via email or follow along below.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Email Link -->
+                    <a href="mailto:hello@yourdomain.com" class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian border border-borderSubtle hover:border-amberGlow/60 transition-colors group">
+                        <span class="text-sm text-zinc-300 group-hover:text-amberSoft transition-colors">hello@yourdomain.com</span>
+                        <svg class="w-4 h-4 text-zinc-500 group-hover:text-amberGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </a>
+
+                    <!-- Social Links Row -->
+                    <div class="grid grid-cols-3 gap-3 text-center text-xs font-medium">
+                        <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="py-3 rounded-xl bg-obsidian border border-borderSubtle text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors">
+                            Instagram
+                        </a>
+                        <a href="https://bandcamp.com/" target="_blank" rel="noopener noreferrer" class="py-3 rounded-xl bg-obsidian border border-borderSubtle text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors">
+                            Bandcamp
+                        </a>
+                        <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" class="py-3 rounded-xl bg-obsidian border border-borderSubtle text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors">
+                            Spotify
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-8 border-t border-borderSubtle text-center text-xs text-zinc-600">
+            &copy; <span id="year"></span> Radioskugga. All rights reserved. Hosted on GitHub Pages.
+        </footer>
+    </main>
+
+    <!-- =================================================================
+         FIXED BOTTOM AUDIO PLAYER BAR
+         ================================================================= -->
+    <div id="playerBar" class="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-lg border-t border-borderSubtle px-4 sm:px-6 py-3">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+            
+            <!-- Current Track Info -->
+            <div class="flex items-center gap-3 min-w-[140px] sm:w-1/4">
+                <div id="playerEq" class="flex items-end gap-0.5 h-4 w-4 justify-center shrink-0">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <div class="truncate">
+                    <div id="playerTitle" class="text-sm font-medium text-zinc-100 truncate">Select a track</div>
+                    <div id="playerArtist" class="text-xs text-zinc-500 truncate">Radioskugga</div>
+                </div>
+            </div>
+
+            <!-- Controls & Progress Scrubber -->
+            <div class="flex-1 flex flex-col items-center gap-1.5 max-w-md">
+                <div class="flex items-center gap-5">
+                    <button id="prevBtn" class="text-zinc-400 hover:text-white transition-colors" aria-label="Previous track">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    </button>
+                    <button id="playPauseBtn" class="w-9 h-9 rounded-full bg-amberGlow hover:bg-amberSoft text-obsidian flex items-center justify-center transition-transform active:scale-95" aria-label="Play or Pause">
+                        <svg id="playIcon" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button id="nextBtn" class="text-zinc-400 hover:text-white transition-colors" aria-label="Next track">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                </div>
+                <div class="w-full flex items-center gap-2 text-[11px] text-zinc-500 font-mono">
+                    <span id="currentTime">0:00</span>
+                    <input type="range" id="progressBar" min="0" max="100" value="0" class="w-full">
+                    <span id="totalDuration">0:00</span>
+                </div>
+            </div>
+
+            <!-- Volume Control (Hidden on very small screens) -->
+            <div class="hidden sm:flex items-center justify-end gap-2 w-1/4">
+                <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.6" class="w-20">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Custom Toast Message Box (replaces alert()) -->
+    <div id="toast" class="fixed top-20 right-6 z-50 bg-surface border border-amberGlow/40 text-zinc-200 text-xs px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Hidden native HTML5 Audio Element (used automatically when you add real audioUrl files) -->
+    <audio id="nativeAudio"></audio>
+
+    <script>
+        /* =====================================================================
+           TRACK DATA & LYRICS
+           ---------------------------------------------------------------------
+           HOW TO USE YOUR OWN .MP3 OR .WAV FILES:
+           1. Create a folder called `audio` in your GitHub repository.
+           2. Upload your files (e.g., `audio/amber-lights.mp3`).
+           3. Set `audioUrl` below to `"audio/amber-lights.mp3"`.
+           4. Leave `audioUrl: null` to use the built-in Web Audio API synth preview.
+           ===================================================================== */
+        const TRACKS = [
+            {
+                id: 1,
+                title: "Amber Lights (Demo)",
+                artist: "Radioskugga",
+                year: "2026",
+                durationSec: 24, // Used for synth preview length
+                durationLabel: "0:24",
+                audioUrl: null, // <-- Replace with "audio/amber-lights.mp3"
+                baseFreq: 220,  // A3 warm synth chord
+                notes: [220, 261.63, 329.63, 392.00],
+                lyrics: `[Verse 1]\nTraffic hums below the fire escape\nAmber lights are bleeding through the rain\nI kept the radio on just to hear a voice\nSpinning static in the quiet frame\n\n[Chorus]\nStay a little longer in the fading glow\nEvery heavy worry starts to move so slow\nWe don't need a map for where we're going next\nJust the warmth of midnight resting on our chests`
+            },
+            {
+                id: 2,
+                title: "Cassette Memory",
+                artist: "Radioskugga",
+                year: "2026",
+                durationSec: 28,
+                durationLabel: "0:28",
+                audioUrl: null, // <-- Replace with "audio/cassette-memory.mp3"
+                baseFreq: 196,  // G3 warm synth chord
+                notes: [196, 246.94, 293.66, 369.99],
+                lyrics: `[Verse 1]\nFound a box of tapes beneath the bed\nHandwritten dates in faded blue\nHit rewind and watched the shadows stretch\nRight back to a room I knew\n\n[Chorus]\nSome songs never really lose their hiss\nThey carry every word we almost missed\nTurn the dial until the tape runs dry\nEchoes of a summer passing by`
+            },
+            {
+                id: 3,
+                title: "Paper Boats at 2AM",
+                artist: "Radioskugga",
+                year: "2025",
+                durationSec: 22,
+                durationLabel: "0:22",
+                audioUrl: null, // <-- Replace with "audio/paper-boats.mp3"
+                baseFreq: 261.63, // C4
+                notes: [261.63, 329.63, 392.00, 493.88],
+                lyrics: `[Verse 1]\nFolding old receipts into paper boats\nSetting them adrift along the curb\nEvery quiet thought I never spoke\nFloats away without a single word\n\n[Chorus]\nLet the water carry what we cannot keep\nLet the city settle into gentle sleep\nTomorrow brings a sky of brand new gold\nTonight is just a story left untold`
+            }
+        ];
+
+        /* =====================================================================
+           EVENTS DATA
+           ---------------------------------------------------------------------
+           HOW TO ADD OR EDIT UPCOMING EVENTS:
+           1. Duplicate one of the objects below inside the `EVENTS` array.
+           2. Update `dateMonth`, `dateDay`, `title`, `venue`, `city`, and `time`.
+           3. Set `actionUrl` to your ticket/RSVP link (or leave as "#" for placeholder).
+           ===================================================================== */
+        const EVENTS = [
+            {
+                dateMonth: "JAN",
+                dateDay: "16",
+                title: "Radioskugga — Acoustic & Tape Loop Set",
+                venue: "The Secret Society",
+                city: "Portland, OR",
+                time: "8:00 PM",
+                actionLabel: "Tickets",
+                actionUrl: "#"
+            },
+            {
+                dateMonth: "FEB",
+                dateDay: "07",
+                title: "Late-Night Demo Listening Session",
+                venue: "St. Johns Book & Vinyl",
+                city: "Portland, OR",
+                time: "7:30 PM",
+                actionLabel: "RSVP",
+                actionUrl: "#"
+            },
+            {
+                dateMonth: "MAR",
+                dateDay: "14",
+                title: "Spring Ambient Showcase",
+                venue: "Holocene",
+                city: "Portland, OR",
+                time: "9:00 PM",
+                actionLabel: "Tickets",
+                actionUrl: "#"
+            }
+        ];
+
+        // State
+        let currentIndex = 0;
+        let isPlaying = false;
+        let volume = 0.6;
+        let progressInterval = null;
+        let currentTimeSec = 0;
+
+        // Web Audio API Synth Preview Engine (so Play works out of the box)
+        let audioCtx = null;
+        let masterGain = null;
+        let activeOscillators = [];
+        let chordInterval = null;
+
+        // DOM Elements
+        const nativeAudio = document.getElementById('nativeAudio');
+        const trackListEl = document.getElementById('trackList');
+        const lyricsListEl = document.getElementById('lyricsList');
+        const eventsListEl = document.getElementById('eventsList');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const heroPlayBtn = document.getElementById('heroPlayBtn');
+        const playerTitle = document.getElementById('playerTitle');
+        const playerArtist = document.getElementById('playerArtist');
+        const playerEq = document.getElementById('playerEq');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalDurationEl = document.getElementById('totalDuration');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const toastEl = document.getElementById('toast');
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+
+        // Show non-blocking notification toast
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            setTimeout(() => toastEl.classList.add('opacity-0'), 3000);
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        /* =====================================================================
+           RENDER TRACKLIST & LYRICS
+           ===================================================================== */
+        function renderTracks() {
+            trackListEl.innerHTML = TRACKS.map((track, idx) => {
+                const isActive = idx === currentIndex;
+                return `
+                <div class="flex items-center justify-between gap-4 px-5 py-4 hover:bg-surfaceHover transition-colors ${isActive ? 'bg-surfaceHover/80' : ''}">
+                    <button onclick="selectAndPlay(${idx})" class="flex items-center gap-4 text-left flex-1 min-w-0">
+                        <span class="w-8 h-8 rounded-full border ${isActive && isPlaying ? 'border-amberGlow bg-amberGlow/15 text-amberGlow' : 'border-borderSubtle text-zinc-400'} flex items-center justify-center shrink-0 transition-colors">
+                            ${isActive && isPlaying
+                                ? `<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+                                : `<svg class="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                            }
+                        </span>
+                        <div class="truncate">
+                            <div class="text-sm font-medium ${isActive ? 'text-amberSoft' : 'text-zinc-100'} truncate">${track.title}</div>
+                            <div class="text-xs text-zinc-500">${track.artist} &middot; ${track.year}</div>
+                        </div>
+                    </button>
+
+                    <div class="flex items-center gap-4 shrink-0">
+                        <span class="hidden sm:inline text-xs font-mono text-zinc-500">${track.durationLabel}</span>
+                        <button onclick="downloadTrack(${idx})" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-amberGlow border border-borderSubtle hover:border-amberGlow/50 px-3 py-1.5 rounded-full transition-colors" title="Download audio file">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span class="hidden sm:inline">Download</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderLyrics() {
+            lyricsListEl.innerHTML = TRACKS.map((track, idx) => `
+                <article class="border border-borderSubtle rounded-2xl bg-surface/60 overflow-hidden">
+                    <button onclick="toggleLyrics(${idx})" class="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-surfaceHover transition-colors">
+                        <div>
+                            <h3 class="font-serif text-2xl text-zinc-100">${track.title}</h3>
+                            <p class="text-xs text-zinc-500 mt-0.5">${track.year} &middot; Click to expand lyrics</p>
+                        </div>
+                        <svg id="chevron-${idx}" class="w-5 h-5 text-zinc-400 transition-transform duration-300 ${idx === 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="lyrics-${idx}" class="lyrics-content ${idx === 0 ? 'open' : ''}">
+                        <div class="lyrics-inner">
+                            <div class="px-6 pb-6 pt-2 border-t border-borderSubtle/60 text-sm sm:text-base text-zinc-300 whitespace-pre-line leading-relaxed font-light">
+${track.lyrics}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        window.toggleLyrics = function(idx) {
+            const el = document.getElementById(`lyrics-${idx}`);
+            const chev = document.getElementById(`chevron-${idx}`);
+            el.classList.toggle('open');
+            chev.classList.toggle('rotate-180');
+        };
+
+        /* =====================================================================
+           RENDER EVENTS
+           ===================================================================== */
+        function renderEvents() {
+            if (!eventsListEl) return;
+            eventsListEl.innerHTML = EVENTS.map(ev => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-5 hover:bg-surfaceHover transition-colors">
+                    <div class="flex items-center gap-5 min-w-0">
+                        <!-- Date Badge -->
+                        <div class="w-14 h-14 rounded-xl bg-obsidian border border-borderSubtle flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[10px] font-medium uppercase tracking-widest text-amberGlow">${ev.dateMonth}</span>
+                            <span class="font-serif text-2xl leading-none text-zinc-100 mt-0.5">${ev.dateDay}</span>
+                        </div>
+                        <!-- Event Details -->
+                        <div class="min-w-0">
+                            <h3 class="text-sm sm:text-base font-medium text-zinc-100 truncate">${ev.title}</h3>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate">${ev.venue} &middot; ${ev.city}</p>
+                            <p class="text-xs text-zinc-500 mt-0.5">${ev.time}</p>
+                        </div>
+                    </div>
+
+                    <!-- Tickets / RSVP Action -->
+                    <div class="shrink-0 sm:pl-4">
+                        <a href="${ev.actionUrl}" ${ev.actionUrl === '#' ? `onclick="event.preventDefault(); showToast('Add your ticket or RSVP link for ${ev.title.replace(/'/g, "\\'")} in the EVENTS array.');"` : 'target="_blank" rel="noopener noreferrer"'}
+                           class="inline-flex items-center justify-center w-full sm:w-auto text-xs font-medium text-amberSoft hover:text-obsidian bg-amberGlow/10 hover:bg-amberGlow border border-amberGlow/40 hover:border-amberGlow px-5 py-2.5 rounded-full transition-colors">
+                            ${ev.actionLabel}
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =====================================================================
+           AUDIO ENGINE (Supports Real Audio URLs + Built-In Synth Preview)
+           ===================================================================== */
+        function stopSynth() {
+            if (chordInterval) {
+                clearInterval(chordInterval);
+                chordInterval = null;
+            }
+            activeOscillators.forEach(osc => {
+                try { osc.stop(); osc.disconnect(); } catch (e) {}
+            });
+            activeOscillators = [];
+        }
+
+        function startSynth(track) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = volume * 0.25;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            stopSynth();
+            let noteIdx = 0;
+
+            function playWarmChord() {
+                const now = audioCtx.currentTime;
+                const root = track.notes[noteIdx % track.notes.length];
+                const freqs = [root, root * 1.25, root * 1.5];
+
+                freqs.forEach(f => {
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(650, now);
+
+                    noteGain.gain.setValueAtTime(0.001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.3, now + 0.6);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
+
+                    osc.connect(filter);
+                    filter.connect(noteGain);
+                    noteGain.connect(masterGain);
+
+                    osc.start(now);
+                    osc.stop(now + 3.6);
+                    activeOscillators.push(osc);
+                });
+                noteIdx++;
+            }
+
+            playWarmChord();
+            chordInterval = setInterval(playWarmChord, 3500);
+        }
+
+        function updatePlayerUI() {
+            const track = TRACKS[currentIndex];
+            playerTitle.textContent = track.title;
+            playerArtist.textContent = track.artist;
+            totalDurationEl.textContent = track.durationLabel;
+            currentTimeEl.textContent = formatTime(currentTimeSec);
+            progressBar.value = track.durationSec ? (currentTimeSec / track.durationSec) * 100 : 0;
+
+            if (isPlaying) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                playerEq.classList.add('playing');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                playerEq.classList.remove('playing');
+            }
+            renderTracks();
+        }
+
+        function startPlayback() {
+            const track = TRACKS[currentIndex];
+            isPlaying = true;
+
+            if (track.audioUrl) {
+                // Play real MP3/WAV file
+                stopSynth();
+                if (nativeAudio.src !== new URL(track.audioUrl, location.href).href) {
+                    nativeAudio.src = track.audioUrl;
+                }
+                nativeAudio.volume = volume;
+                nativeAudio.currentTime = currentTimeSec;
+                nativeAudio.play().catch(() => showToast('Could not load audio file. Check the path in index.html.'));
+            } else {
+                // Play built-in Web Audio API synth preview
+                nativeAudio.pause();
+                startSynth(track);
+                clearInterval(progressInterval);
+                progressInterval = setInterval(() => {
+                    currentTimeSec += 0.25;
+                    if (currentTimeSec >= track.durationSec) {
+                        nextTrack();
+                    } else {
+                        currentTimeEl.textContent = formatTime(currentTimeSec);
+                        progressBar.value = (currentTimeSec / track.durationSec) * 100;
+                    }
+                }, 250);
+            }
+            updatePlayerUI();
+        }
+
+        function pausePlayback() {
+            isPlaying = false;
+            nativeAudio.pause();
+            stopSynth();
+            clearInterval(progressInterval);
+            updatePlayerUI();
+        }
+
+        window.selectAndPlay = function(idx) {
+            if (idx === currentIndex) {
+                isPlaying ? pausePlayback() : startPlayback();
+            } else {
+                currentIndex = idx;
+                currentTimeSec = 0;
+                startPlayback();
+            }
+        };
+
+        function nextTrack() {
+            currentIndex = (currentIndex + 1) % TRACKS.length;
+            currentTimeSec = 0;
+            startPlayback();
+        }
+
+        function prevTrack() {
+            currentIndex = (currentIndex - 1 + TRACKS.length) % TRACKS.length;
+            currentTimeSec = 0;
+            startPlayback();
+        }
+
+        window.downloadTrack = function(idx) {
+            const track = TRACKS[idx];
+            if (track.audioUrl) {
+                const a = document.createElement('a');
+                a.href = track.audioUrl;
+                a.download = track.title.replace(/\s+/g, '-').toLowerCase() + '.mp3';
+                a.click();
+            } else {
+                showToast(`Add your MP3 path to "${track.title}" in index.html to enable real downloads.`);
+            }
+        };
+
+        // Native Audio Sync
+        nativeAudio.addEventListener('timeupdate', () => {
+            if (!TRACKS[currentIndex].audioUrl) return;
+            currentTimeSec = nativeAudio.currentTime;
+            const dur = nativeAudio.duration || TRACKS[currentIndex].durationSec;
+            currentTimeEl.textContent = formatTime(currentTimeSec);
+            totalDurationEl.textContent = formatTime(dur);
+            progressBar.value = (currentTimeSec / dur) * 100;
+        });
+        nativeAudio.addEventListener('ended', nextTrack);
+
+        // Controls
+        playPauseBtn.addEventListener('click', () => isPlaying ? pausePlayback() : startPlayback());
+        heroPlayBtn.addEventListener('click', () => { currentIndex = 0; currentTimeSec = 0; startPlayback(); });
+        nextBtn.addEventListener('click', nextTrack);
+        prevBtn.addEventListener('click', prevTrack);
+
+        progressBar.addEventListener('input', (e) => {
+            const track = TRACKS[currentIndex];
+            const pct = parseFloat(e.target.value) / 100;
+            if (track.audioUrl && nativeAudio.duration) {
+                nativeAudio.currentTime = pct * nativeAudio.duration;
+            } else {
+                currentTimeSec = pct * track.durationSec;
+                currentTimeEl.textContent = formatTime(currentTimeSec);
+            }
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            volume = parseFloat(e.target.value);
+            nativeAudio.volume = volume;
+            if (masterGain) masterGain.gain.value = volume * 0.25;
+        });
+
+        // Initial Render
+        renderTracks();
+        renderLyrics();
+        renderEvents();
+        updatePlayerUI();
+    </script>
+</body>
+</html>
