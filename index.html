@@ -11,13 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f110d;
-      --surface: #171a13;
-      --border: #2c3324;
-      --accent: #92a655;
-      --sage: #c4d38c;
-      --muted: #8f9982;
-      --text: #e6eadf;
+      --bg: #161513;
+      --surface: #1b1916;
+      --border: #4b4036;
+      --accent: #c47a4b;
+      --accent-hover: #e0a16d;
+      --muted: #b8ada0;
+      --text: #f2eadf;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,7 +26,7 @@
       display: grid;
       place-items: center;
       padding: 2rem;
-      background: var(--bg);
+      background: var(--bg) url("rivet.jpeg") center / cover no-repeat;
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -46,7 +46,7 @@
       font-size: 1.5rem;
       font-weight: 500;
       letter-spacing: -0.02em;
-      color: var(--sage);
+      color: var(--accent-hover);
       margin: 0 0 0.75rem;
     }
     .dot {
@@ -68,13 +68,13 @@
       font-size: 0.875rem;
     }
     a {
-      color: var(--sage);
+      color: var(--accent);
       text-decoration: none;
       border-bottom: 1px solid var(--border);
       padding-bottom: 2px;
     }
     a:hover {
-      color: #ffffff;
+      color: var(--accent-hover);
       border-color: var(--accent);
     }
   </style>
