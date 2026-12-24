@@ -4,20 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Radio Skugga — Music, Audio & Lyrics</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Instrument Serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Instrument Serif', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             moss: {
@@ -43,7 +40,6 @@
       background: rgba(15, 17, 13, 0.85);
       backdrop-filter: blur(12px);
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -64,21 +60,15 @@
   <!-- Navigation -->
   <header class="fixed top-0 left-0 right-0 z-40 glass-nav border-b border-moss-border/60">
     <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="font-serif text-2xl tracking-wide text-moss-sage hover:text-white transition">
-        Radio Skugga
+      <a href="#" class="text-lg font-medium tracking-tight text-moss-sage hover:text-white transition inline-flex items-center gap-1.5">
+        <span>Radio Skugga</span>
+        <span class="w-2 h-2 rounded-full bg-moss-accent inline-block" aria-hidden="true"></span>
       </a>
-      <nav class="hidden sm:flex items-center gap-8 text-sm text-moss-muted">
+      <nav class="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm text-moss-muted">
         <a href="#music" class="hover:text-moss-sage transition">Music</a>
         <a href="#events" class="hover:text-moss-sage transition">Events</a>
-        <a href="#archive" class="hover:text-moss-sage transition">Archive</a>
         <a href="#about" class="hover:text-moss-sage transition">About</a>
-      </nav>
-      <!-- Mobile simple nav -->
-      <nav class="flex sm:hidden items-center gap-4 text-xs text-moss-muted">
-        <a href="#music" class="hover:text-moss-sage transition">Music</a>
-        <a href="#events" class="hover:text-moss-sage transition">Events</a>
         <a href="#archive" class="hover:text-moss-sage transition">Archive</a>
-        <a href="#about" class="hover:text-moss-sage transition">About</a>
       </nav>
     </div>
   </header>
@@ -88,8 +78,9 @@
     <p class="text-xs uppercase tracking-[0.25em] text-moss-accent mb-4">
       Electronic · Ambient · Downtempo
     </p>
-    <h1 class="font-serif text-5xl sm:text-7xl leading-tight text-white mb-6">
-      Radio Skugga
+    <h1 class="text-5xl sm:text-7xl font-medium tracking-tight leading-tight text-white mb-6 inline-flex items-baseline gap-3">
+      <span>Radio Skugga</span>
+      <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-moss-accent inline-block shrink-0" aria-hidden="true"></span>
     </h1>
     <p class="max-w-xl text-moss-muted text-base sm:text-lg leading-relaxed mb-8">
       Atmospheric audio, original lyrics, and late-night soundscapes. New releases, sketches, and archival notes published directly here.
@@ -108,7 +99,7 @@
   <section id="music" class="py-16 px-6 max-w-5xl mx-auto border-t border-moss-border/60">
     <div class="flex items-end justify-between mb-10">
       <div>
-        <h2 class="font-serif text-3xl sm:text-4xl text-white">Music & Lyrics</h2>
+        <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white">Music &amp; Lyrics</h2>
         <p class="text-sm text-moss-muted mt-1">Click play for a preview, or expand any track to read the lyrics and publication notes.</p>
       </div>
     </div>
@@ -120,7 +111,7 @@
 
   <!-- Events Section -->
   <section id="events" class="py-16 px-6 max-w-5xl mx-auto border-t border-moss-border/60">
-    <h2 class="font-serif text-3xl sm:text-4xl text-white mb-2">Events</h2>
+    <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white mb-2">Events</h2>
     <p class="text-sm text-moss-muted mb-8">Upcoming live sets, listening sessions, and announcements.</p>
 
     <div id="events-list" class="divide-y divide-moss-border/60 border-t border-b border-moss-border/60">
@@ -128,88 +119,17 @@
     </div>
   </section>
 
-  <!-- Archive Section -->
-  <section id="archive" class="py-16 px-6 max-w-5xl mx-auto border-t border-moss-border/60">
-    <h2 class="font-serif text-3xl sm:text-4xl text-white mb-2">Archive</h2>
-    <p class="text-sm text-moss-muted mb-10 max-w-xl">
-      Earlier chapters, collaborations, and roots leading up to Radio Skugga.
-    </p>
-
-    <div class="relative border-l border-moss-border pl-6 sm:pl-8 space-y-12">
-
-      <!-- Early 2000s DJ Sets -->
-      <div class="relative">
-        <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3 h-3 rounded-full bg-moss-accent ring-4 ring-moss-bg"></span>
-        <p class="text-xs uppercase tracking-widest text-moss-accent mb-1">Early 2000s</p>
-        <h3 class="text-lg font-medium text-white">DJ Sets — IMLGND / Odie & Ultraman</h3>
-        <p class="text-sm text-moss-muted mt-2 max-w-2xl leading-relaxed">
-          Spinning vinyl and electronic sets in Sweden and at select venues across Europe as <span class="text-moss-sage">IMLGND</span>, alongside smaller EDM events under <span class="text-moss-sage">Odie & Ultraman</span>.
-        </p>
-
-        <!-- Placeholder 2-slot Photo Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 max-w-xl">
-          <!-- Replace this div with: <img src="images/imlgnd-set.jpg" alt="IMLGND DJ set" class="w-full h-44 object-cover rounded-xl border border-moss-border grayscale hover:grayscale-0 transition" /> -->
-          <div class="h-40 rounded-xl bg-moss-surface border border-dashed border-moss-border flex flex-col items-center justify-center text-xs text-moss-muted p-4 text-center">
-            <span class="text-moss-sage/80 mb-1">Photo Slot 1</span>
-            <span>Upload <code class="text-moss-accent">images/imlgnd-set.jpg</code></span>
-          </div>
-          <!-- Replace this div with: <img src="images/odie-ultraman-flyer.jpg" alt="Odie & Ultraman event flyer" class="w-full h-44 object-cover rounded-xl border border-moss-border grayscale hover:grayscale-0 transition" /> -->
-          <div class="h-40 rounded-xl bg-moss-surface border border-dashed border-moss-border flex flex-col items-center justify-center text-xs text-moss-muted p-4 text-center">
-            <span class="text-moss-sage/80 mb-1">Photo Slot 2</span>
-            <span>Upload <code class="text-moss-accent">images/odie-ultraman-flyer.jpg</code></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Carbon Based Lifeforms -->
-      <div class="relative">
-        <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3 h-3 rounded-full bg-moss-border ring-4 ring-moss-bg"></span>
-        <p class="text-xs uppercase tracking-widest text-moss-muted mb-1">Songwriting Credit</p>
-        <h3 class="text-lg font-medium text-white">Carbon Based Lifeforms</h3>
-        <p class="text-sm text-moss-muted mt-2 max-w-2xl leading-relaxed">
-          Lyrics written for the Swedish ambient duo Carbon Based Lifeforms.
-        </p>
-        <div class="flex flex-wrap gap-2 mt-4">
-          <!-- Replace href="#" with actual Spotify / Apple Music links -->
-          <a href="#" target="_blank" rel="noopener noreferrer" class="text-xs px-3.5 py-1.5 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:border-moss-accent transition">
-            Spotify ↗
-          </a>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="text-xs px-3.5 py-1.5 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:border-moss-accent transition">
-            Apple Music ↗
-          </a>
-        </div>
-      </div>
-
-      <!-- Solo Credits -->
-      <div class="relative">
-        <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3 h-3 rounded-full bg-moss-border ring-4 ring-moss-bg"></span>
-        <p class="text-xs uppercase tracking-widest text-moss-muted mb-1">Solo Credits</p>
-        <h3 class="text-lg font-medium text-white">Anna Segerstad</h3>
-        <p class="text-sm text-moss-muted mt-2 max-w-2xl leading-relaxed">
-          A collection of 5–6 earlier tracks released under my personal name on streaming platforms.
-        </p>
-        <div class="flex flex-wrap gap-2 mt-4">
-          <!-- Replace href="#" with your Anna Segerstad Spotify artist URL -->
-          <a href="#" target="_blank" rel="noopener noreferrer" class="text-xs px-3.5 py-1.5 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:border-moss-accent transition">
-            Listen on Spotify ↗
-          </a>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
   <!-- About & Contact Section -->
   <section id="about" class="py-16 px-6 max-w-5xl mx-auto border-t border-moss-border/60">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
       <div>
-        <h2 class="font-serif text-3xl sm:text-4xl text-white mb-4">About</h2>
+        <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white mb-4">About</h2>
         <p class="text-sm sm:text-base text-moss-muted leading-relaxed">
           Radio Skugga is a return to making sound after a long hiatus—rooted in early 2000s European club nights, ambient textures, and lyric writing. This site serves as an independent home for finished tracks, works in progress, and words.
         </p>
       </div>
       <div class="bg-moss-surface border border-moss-border rounded-2xl p-6 flex flex-col justify-center">
-        <p class="text-xs uppercase tracking-widest text-moss-accent mb-3">Contact & Links</p>
+        <p class="text-xs uppercase tracking-widest text-moss-accent mb-3">Contact &amp; Links</p>
         <div class="space-y-3 text-sm">
           <p class="text-moss-muted">
             Email: <a href="mailto:hello@radioskugga.com" class="text-moss-sage hover:underline">hello@radioskugga.com</a>
@@ -218,6 +138,64 @@
             Instagram: <a href="https://instagram.com/radio.skugga" target="_blank" rel="noopener noreferrer" class="text-moss-sage hover:underline">@radio.skugga</a>
           </p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Discreet Archive Section (Collapsed Liner Notes) -->
+  <section id="archive" class="py-10 px-6 max-w-5xl mx-auto border-t border-moss-border/40">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <p class="text-xs text-moss-muted">
+        Earlier chapters: IMLGND, Odie &amp; Ultraman, Carbon Based Lifeforms, Sync24, Anna Segerstad.
+      </p>
+      <button
+        type="button"
+        id="archive-toggle"
+        onclick="toggleArchive()"
+        aria-expanded="false"
+        aria-controls="archive-panel"
+        class="text-xs text-moss-muted hover:text-moss-sage underline underline-offset-4 transition"
+      >
+        Open liner notes
+      </button>
+    </div>
+
+    <div id="archive-panel" class="hidden mt-6 pt-6 border-t border-moss-border/40 space-y-6 text-xs text-moss-muted leading-relaxed max-w-3xl">
+      <div>
+        <span class="text-moss-sage/90 font-medium">Early 2000s — IMLGND / Odie &amp; Ultraman:</span>
+        DJ sets in Sweden and select European rooms as IMLGND, plus smaller EDM events as Odie &amp; Ultraman.
+        <!-- Optional: add a small <img> when you have a photo ready, e.g. <img src="images/imlgnd-set.jpg" alt="" class="mt-2 h-24 rounded border border-moss-border/60 opacity-80" /> -->
+      </div>
+      <div>
+        <span class="text-moss-sage/90 font-medium">Songwriting — Carbon Based Lifeforms &amp; Sync24:</span>
+        Lyrics written for Carbon Based Lifeforms and Sync24.
+        <a
+          href="https://open.spotify.com/playlist/120rbc9em6OtJ3H6f1bli9?si=IhETp184R_eAhOKGCbh1kw"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ml-1.5 underline underline-offset-2 hover:text-moss-sage"
+        >
+          Open playlist on Spotify ↗
+        </a>
+        <div class="mt-3 max-w-xl">
+          <iframe
+            data-testid="embed-iframe"
+            style="border-radius:12px"
+            src="https://open.spotify.com/embed/playlist/120rbc9em6OtJ3H6f1bli9?utm_source=generator&theme=0&si=099075ba29644058"
+            width="100%"
+            height="352"
+            frameBorder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+      <div>
+        <span class="text-moss-sage/90 font-medium">Solo credits — Anna Segerstad:</span>
+        5–6 earlier tracks released under my personal name.
+        <!-- Replace # with your Anna Segerstad Spotify URL -->
+        <a href="#" target="_blank" rel="noopener noreferrer" class="ml-1.5 underline underline-offset-2 hover:text-moss-sage">Spotify</a>
       </div>
     </div>
   </section>
@@ -249,19 +227,14 @@
   </div>
 
   <script>
-    // =========================================================
-    // 1. TRACKS DATA (Edit titles, dates, audioSrc & lyrics here)
-    // To use real audio files: upload them into an `audio/` folder
-    // in GitHub and set audioSrc: "audio/your-file.mp3"
-    // =========================================================
     const TRACKS = [
       {
         id: 'track-1',
         title: 'Moss & Static',
         releaseDate: 'Dec 2026',
         duration: '04:12',
-        audioSrc: '', // e.g., 'audio/moss-and-static.mp3'
-        noteFreq: 196.0, // G3 preview tone
+        audioSrc: '',
+        noteFreq: 196.0,
         lyrics: `Quiet light across the wire
 Shadows shifting on the floor
 We kept the signal burning low
@@ -272,8 +245,8 @@ Behind the half-open door.`
         title: 'Northern Frequency',
         releaseDate: 'Nov 2026',
         duration: '03:48',
-        audioSrc: '', // e.g., 'audio/northern-frequency.mp3'
-        noteFreq: 220.0, // A3 preview tone
+        audioSrc: '',
+        noteFreq: 220.0,
         lyrics: `Static hums in cedar trees
 Midnight drifting into gray
 Every echo finds a pulse
@@ -284,8 +257,8 @@ Before it fades away.`
         title: 'After the Hiatus (Demo)',
         releaseDate: 'Oct 2026',
         duration: '05:04',
-        audioSrc: '', // e.g., 'audio/after-the-hiatus.mp3'
-        noteFreq: 164.81, // E3 preview tone
+        audioSrc: '',
+        noteFreq: 164.81,
         lyrics: `Dust off the keys, turn up the gain
 Start with a breath, start with the rain
 Nothing is lost, only paused in time
@@ -293,9 +266,6 @@ Waiting for the next chord to climb.`
       }
     ];
 
-    // =========================================================
-    // 2. EVENTS DATA (Add upcoming shows or releases here)
-    // =========================================================
     const EVENTS = [
       {
         date: 'TBD 2027',
@@ -305,7 +275,14 @@ Waiting for the next chord to climb.`
       }
     ];
 
-    // Render Tracks
+    function toggleArchive() {
+      const panel = document.getElementById('archive-panel');
+      const btn = document.getElementById('archive-toggle');
+      const isHidden = panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      btn.textContent = isHidden ? 'Open liner notes' : 'Hide liner notes';
+    }
+
     const trackListEl = document.getElementById('track-list');
     TRACKS.forEach((track, index) => {
       const card = document.createElement('div');
@@ -318,7 +295,7 @@ Waiting for the next chord to climb.`
             </button>
             <div class="min-w-0">
               <h3 class="text-base font-medium text-white truncate">${track.title}</h3>
-              <p class="text-xs text-moss-muted mt-0.5">Released ${track.releaseDate} ·${track.duration}</p>
+              <p class="text-xs text-moss-muted mt-0.5">Released ${track.releaseDate} · ${track.duration}</p>
             </div>
           </div>
 
@@ -329,3 +306,58 @@ Waiting for the next chord to climb.`
             </button>
           </div>
         </div>
+
+        <div id="lyrics-${track.id}" class="hidden border-t border-moss-border/60 bg-moss-card/40 px-5 py-5">
+          <pre class="font-sans text-sm text-moss-sage/90 whitespace-pre-wrap leading-relaxed">${track.lyrics}</pre>
+          <p class="text-[11px] text-moss-muted mt-5 pt-3 border-t border-moss-border/40">
+            © 2026 Radio Skugga / Anna Segerstad. Published ${track.releaseDate}. All rights reserved.
+          </p>
+        </div>
+      `;
+      trackListEl.appendChild(card);
+    });
+
+    function toggleLyrics(id) {
+      document.getElementById(`lyrics-${id}`).classList.toggle('hidden');
+    }
+
+    const eventsListEl = document.getElementById('events-list');
+    EVENTS.forEach((ev) => {
+      const row = document.createElement('div');
+      row.className = 'py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+      row.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-8">
+          <span class="text-xs uppercase tracking-widest text-moss-accent w-28 shrink-0">${ev.date}</span>
+          <div>
+            <p class="text-sm font-medium text-white">${ev.title}</p>
+            <p class="text-xs text-moss-muted">${ev.location}</p>
+          </div>
+        </div>
+        <span class="text-xs text-moss-muted">${ev.note}</span>
+      `;
+      eventsListEl.appendChild(row);
+    });
+
+    let audioEl = new Audio();
+    let audioCtx = null;
+    let osc = null;
+    let gainNode = null;
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+
+    function stopAllAudio() {
+      audioEl.pause();
+      if (osc) {
+        try { osc.stop(); osc.disconnect(); } catch (e) {}
+        osc = null;
+      }
+      isPlaying = false;
+      document.getElementById('play-icon').textContent = '▶';
+    }
+
+    function playTrack(index) {
+      currentTrackIndex = index;
+      const track = TRACKS[index];
+      stopAllAudio();
+
+      document.getElementById('
