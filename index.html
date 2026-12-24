@@ -40,6 +40,9 @@
       background: rgba(15, 17, 13, 0.85);
       backdrop-filter: blur(12px);
     }
+    [hidden] {
+      display: none !important;
+    }
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -104,9 +107,7 @@
       </div>
     </div>
 
-    <div id="track-list" class="space-y-4">
-      <!-- Populated by JavaScript -->
-    </div>
+    <div id="track-list" class="space-y-4"></div>
   </section>
 
   <!-- Events Section -->
@@ -114,9 +115,7 @@
     <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white mb-2">Events</h2>
     <p class="text-sm text-moss-muted mb-8">Upcoming live sets, listening sessions, and announcements.</p>
 
-    <div id="events-list" class="divide-y divide-moss-border/60 border-t border-b border-moss-border/60">
-      <!-- Populated by JavaScript -->
-    </div>
+    <div id="events-list" class="divide-y divide-moss-border/60 border-t border-b border-moss-border/60"></div>
   </section>
 
   <!-- About & Contact Section -->
@@ -160,11 +159,10 @@
       </button>
     </div>
 
-    <div id="archive-panel" class="hidden mt-6 pt-6 border-t border-moss-border/40 space-y-6 text-xs text-moss-muted leading-relaxed max-w-3xl">
+    <div id="archive-panel" hidden class="mt-6 pt-6 border-t border-moss-border/40 space-y-6 text-xs text-moss-muted leading-relaxed max-w-3xl">
       <div>
         <span class="text-moss-sage/90 font-medium">Early 2000s — IMLGND / Odie &amp; Ultraman:</span>
         DJ sets in Sweden and select European rooms as IMLGND, plus smaller EDM events as Odie &amp; Ultraman.
-        <!-- Optional: add a small <img> when you have a photo ready, e.g. <img src="images/imlgnd-set.jpg" alt="" class="mt-2 h-24 rounded border border-moss-border/60 opacity-80" /> -->
       </div>
       <div>
         <span class="text-moss-sage/90 font-medium">Songwriting — Carbon Based Lifeforms &amp; Sync24:</span>
@@ -194,7 +192,6 @@
       <div>
         <span class="text-moss-sage/90 font-medium">Solo credits — Anna Segerstad:</span>
         5–6 earlier tracks released under my personal name.
-        <!-- Replace # with your Anna Segerstad Spotify URL -->
         <a href="#" target="_blank" rel="noopener noreferrer" class="ml-1.5 underline underline-offset-2 hover:text-moss-sage">Spotify</a>
       </div>
     </div>
@@ -278,48 +275,89 @@ Waiting for the next chord to climb.`
     function toggleArchive() {
       const panel = document.getElementById('archive-panel');
       const btn = document.getElementById('archive-toggle');
-      const isHidden = panel.classList.toggle('hidden');
-      btn.setAttribute('aria-expanded', String(!isHidden));
-      btn.textContent = isHidden ? 'Open liner notes' : 'Hide liner notes';
+      const willOpen = panel.hasAttribute('hidden');
+      if (willOpen) {
+        panel.removeAttribute('hidden');
+      } else {
+        panel.setAttribute('hidden', '');
+      }
+      btn.setAttribute('aria-expanded', String(willOpen));
+      btn.textContent = willOpen ? 'Hide liner notes' : 'Open liner notes';
     }
 
     const trackListEl = document.getElementById('track-list');
     TRACKS.forEach((track, index) => {
       const card = document.createElement('div');
       card.className = 'bg-moss-surface border border-moss-border rounded-2xl overflow-hidden transition hover:border-moss-accent/60';
-      card.innerHTML = `
-        <div class="p-5 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-4 min-w-0">
-            <button onclick="playTrack(${index})" class="w-10 h-10 shrink-0 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:bg-moss-accent hover:text-moss-bg transition flex items-center justify-center text-xs" aria-label="Play ${track.title}">
-              ▶
-            </button>
-            <div class="min-w-0">
-              <h3 class="text-base font-medium text-white truncate">${track.title}</h3>
-              <p class="text-xs text-moss-muted mt-0.5">Released ${track.releaseDate} · ${track.duration}</p>
-            </div>
-          </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            ${track.audioSrc ? `<a href="${track.audioSrc}" download class="text-xs px-3 py-1.5 rounded-full border border-moss-border text-moss-muted hover:text-moss-sage hover:border-moss-accent transition">Download</a>` : ''}
-            <button onclick="toggleLyrics('${track.id}')" class="text-xs px-3.5 py-1.5 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:border-moss-accent transition">
-              Lyrics
-            </button>
-          </div>
-        </div>
+      const topRow = document.createElement('div');
+      topRow.className = 'p-5 flex items-center justify-between gap-4';
 
-        <div id="lyrics-${track.id}" class="hidden border-t border-moss-border/60 bg-moss-card/40 px-5 py-5">
-          <pre class="font-sans text-sm text-moss-sage/90 whitespace-pre-wrap leading-relaxed">${track.lyrics}</pre>
-          <p class="text-[11px] text-moss-muted mt-5 pt-3 border-t border-moss-border/40">
-            © 2026 Radio Skugga / Anna Segerstad. Published ${track.releaseDate}. All rights reserved.
-          </p>
-        </div>
-      `;
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-4 min-w-0';
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'w-10 h-10 shrink-0 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:bg-moss-accent hover:text-moss-bg transition flex items-center justify-center text-xs';
+      playBtn.setAttribute('aria-label', `Play ${track.title}`);
+      playBtn.textContent = '▶';
+      playBtn.addEventListener('click', () => playTrack(index));
+
+      const meta = document.createElement('div');
+      meta.className = 'min-w-0';
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'text-base font-medium text-white truncate';
+      titleEl.textContent = track.title;
+      const dateEl = document.createElement('p');
+      dateEl.className = 'text-xs text-moss-muted mt-0.5';
+      dateEl.textContent = `Released ${track.releaseDate} · ${track.duration}`;
+      meta.append(titleEl, dateEl);
+      left.append(playBtn, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-2 shrink-0';
+
+      if (track.audioSrc) {
+        const dl = document.createElement('a');
+        dl.href = track.audioSrc;
+        dl.download = '';
+        dl.className = 'text-xs px-3 py-1.5 rounded-full border border-moss-border text-moss-muted hover:text-moss-sage hover:border-moss-accent transition';
+        dl.textContent = 'Download';
+        actions.appendChild(dl);
+      }
+
+      const lyricsBtn = document.createElement('button');
+      lyricsBtn.type = 'button';
+      lyricsBtn.className = 'text-xs px-3.5 py-1.5 rounded-full bg-moss-card border border-moss-border text-moss-sage hover:border-moss-accent transition';
+      lyricsBtn.textContent = 'Lyrics';
+
+      const drawer = document.createElement('div');
+      drawer.id = `lyrics-${track.id}`;
+      drawer.hidden = true;
+      drawer.className = 'border-t border-moss-border/60 bg-moss-card/40 px-5 py-5';
+
+      const pre = document.createElement('pre');
+      pre.className = 'font-sans text-sm text-moss-sage/90 whitespace-pre-wrap leading-relaxed';
+      pre.textContent = track.lyrics;
+
+      const copyright = document.createElement('p');
+      copyright.className = 'text-[11px] text-moss-muted mt-5 pt-3 border-t border-moss-border/40';
+      copyright.textContent = `© 2026 Radio Skugga / Anna Segerstad. Published ${track.releaseDate}. All rights reserved.`;
+
+      drawer.append(pre, copyright);
+
+      lyricsBtn.addEventListener('click', () => {
+        const willOpen = drawer.hasAttribute('hidden');
+        if (willOpen) drawer.removeAttribute('hidden');
+        else drawer.setAttribute('hidden', '');
+        lyricsBtn.textContent = willOpen ? 'Hide lyrics' : 'Lyrics';
+      });
+
+      actions.appendChild(lyricsBtn);
+      topRow.append(left, actions);
+      card.append(topRow, drawer);
       trackListEl.appendChild(card);
     });
-
-    function toggleLyrics(id) {
-      document.getElementById(`lyrics-${id}`).classList.toggle('hidden');
-    }
 
     const eventsListEl = document.getElementById('events-list');
     EVENTS.forEach((ev) => {
@@ -338,7 +376,7 @@ Waiting for the next chord to climb.`
       eventsListEl.appendChild(row);
     });
 
-    let audioEl = new Audio();
+    const audioEl = new Audio();
     let audioCtx = null;
     let osc = null;
     let gainNode = null;
@@ -360,4 +398,38 @@ Waiting for the next chord to climb.`
       const track = TRACKS[index];
       stopAllAudio();
 
-      document.getElementById('
+      document.getElementById('player-title').textContent = track.title;
+      document.getElementById('player-subtitle').textContent = `Radio Skugga · Released ${track.releaseDate}`;
+
+      if (track.audioSrc) {
+        audioEl.src = track.audioSrc;
+        audioEl.play();
+        document.getElementById('player-status').textContent = 'Playing audio';
+      } else {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        osc = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(track.noteFreq || 196, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        document.getElementById('player-status').textContent = 'Playing synth preview';
+      }
+
+      isPlaying = true;
+      document.getElementById('play-icon').textContent = '❚❚';
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        stopAllAudio();
+        document.getElementById('player-status').textContent = 'Paused';
+      } else {
+        playTrack(currentTrackIndex);
+      }
+    }
+  </script>
+</body>
+</html>
