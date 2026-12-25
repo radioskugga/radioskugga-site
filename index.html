@@ -18,7 +18,7 @@
       --link: #c6d8e2;
       --link-hover: #eff6f9;
       --audio-link: #dceaf2;
-      --audio-link-hover: #c3d2da;
+      --audio-link-hover: #f7fafb;
       --lyrics-link: #20343d;
       --about-link: #563a30;
       --muted: #b8ada0;
@@ -177,7 +177,7 @@
       width: max(22%, 5.5rem);
       height: max(6%, 2rem);
       color: var(--about-link);
-      font-size: clamp(1.05rem, 2.1vw, 1.3rem);
+      font-size: clamp(1.15rem, 2.3vw, 1.45rem);
       font-weight: 500;
       text-shadow: 0 1px 2px rgba(255, 246, 226, 0.65), 0 0 8px rgba(255, 246, 226, 0.45);
     }
@@ -203,18 +203,28 @@
       width: max(36%, 8rem);
       height: max(12%, 3.5rem);
       color: var(--audio-link);
-      font-size: clamp(1.5rem, 5vw, 2.75rem);
+      font-size: clamp(1.6rem, 5.2vw, 3rem);
       font-weight: 500;
       letter-spacing: 0.1em;
+    }
+    .hotspot-audio .hotspot-label {
+      filter: blur(0.5px);
+      transition: filter 0.2s ease;
     }
     .hotspot-audio:hover,
     .hotspot-audio:focus-visible,
     .hotspot-audio:active {
       color: var(--audio-link-hover);
     }
+    .hotspot-audio:hover .hotspot-label,
+    .hotspot-audio:focus-visible .hotspot-label,
+    .hotspot-audio:active .hotspot-label {
+      filter: blur(1.25px);
+    }
     @media (prefers-reduced-motion: reduce) {
       .hotspot,
-      .hotspot::before {
+      .hotspot::before,
+      .hotspot-audio .hotspot-label {
         transition: none;
       }
     }
