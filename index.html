@@ -8,7 +8,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --surface: #1b1e22;
@@ -17,6 +17,10 @@
       --accent-hover: #e0a16d;
       --link: #c6d8e2;
       --link-hover: #eff6f9;
+      --audio-link: #dceaf2;
+      --audio-link-hover: #b8cbd4;
+      --lyrics-link: #20343d;
+      --about-link: #563a30;
       --muted: #b8ada0;
       --text: #f2eadf;
     }
@@ -28,17 +32,26 @@
       place-items: start center;
       padding: 1rem 2rem 2rem;
       background-color: var(--surface);
-      background-image: url("rivet.jpeg");
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: min(100vw, 768px, 75vh) auto;
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .card {
+    .scene {
+      position: relative;
+      width: min(100%, 768px, calc(75vh - 2.25rem));
+    }
+    .scene-image {
+      display: block;
       width: 100%;
-      max-width: 34rem;
+      height: auto;
+    }
+    .card {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 50%;
+      width: min(calc(100% - 2rem), 34rem);
+      transform: translateX(-50%);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 1rem;
@@ -82,19 +95,155 @@
       color: var(--link-hover);
       border-color: var(--link);
     }
+    .image-nav {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 44%;
+      height: 8%;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 0.35rem;
+      color: var(--text);
+      font-family: 'IBM Plex Sans', 'Inter', sans-serif;
+      font-size: clamp(0.75rem, 1.8vw, 1rem);
+      letter-spacing: 0.14em;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      opacity: 0.8;
+      pointer-events: auto;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .hotspot::before {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse 40% 40% at center,
+        rgba(8, 13, 17, 0.72) 0%,
+        rgba(8, 13, 17, 0.46) 45%,
+        rgba(8, 13, 17, 0.12) 72%,
+        transparent 100%
+      );
+      content: "";
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .hotspot:hover,
+    .hotspot:focus-visible,
+    .hotspot:active {
+      color: var(--link-hover);
+      opacity: 1;
+    }
+    .hotspot:hover::before,
+    .hotspot:focus-visible::before,
+    .hotspot:active::before {
+      opacity: 1;
+    }
+    .hotspot:focus-visible {
+      outline: none;
+    }
+    .hotspot:focus-visible .hotspot-label {
+      border-radius: 9999px;
+      outline: 1px solid currentColor;
+      outline-offset: 0.25em;
+    }
+    .hotspot-label {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      transform: perspective(100px) rotateX(24deg);
+      transform-origin: center;
+    }
+    .hotspot-about {
+      top: 58%;
+      left: 37%;
+      width: max(22%, 5.5rem);
+      height: max(6%, 2rem);
+      color: var(--about-link);
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(255, 246, 226, 0.65), 0 0 8px rgba(255, 246, 226, 0.45);
+    }
+    .hotspot-about .hotspot-label {
+      transform: perspective(100px) rotateX(24deg) rotateZ(3deg);
+    }
+    .hotspot-lyrics {
+      top: 64%;
+      left: 77%;
+      width: max(26%, 6.5rem);
+      height: max(8%, 2.5rem);
+      color: var(--lyrics-link);
+      font-size: clamp(1.05rem, 2.7vw, 1.65rem);
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(244, 245, 239, 0.85), 0 0 9px rgba(244, 245, 239, 0.6);
+    }
+    .hotspot-lyrics .hotspot-label {
+      transform: perspective(100px) rotateX(24deg) rotateZ(-1.5deg);
+    }
+    .hotspot-audio {
+      top: 84%;
+      left: 57%;
+      width: max(36%, 8rem);
+      height: max(12%, 3.5rem);
+      color: var(--audio-link);
+      font-size: clamp(1.5rem, 5vw, 2.75rem);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+    }
+    .hotspot-audio:hover,
+    .hotspot-audio:focus-visible,
+    .hotspot-audio:active {
+      color: var(--audio-link-hover);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hotspot,
+      .hotspot::before {
+        transition: none;
+      }
+    }
+    @media (max-width: 28rem) {
+      body { padding: 1rem; }
+      .card {
+        width: calc(100% - 1rem);
+        padding: 0.75rem 1rem;
+      }
+      .brand { font-size: 1.25rem; }
+      p { font-size: 0.875rem; }
+      .hotspot-about { top: 58%; }
+      .hotspot-lyrics { top: 70%; }
+      .hotspot-audio { top: 84%; }
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1 class="brand">
-      <span>Radio Skugga</span>
-      <!-- <span class="dot" aria-hidden="true"></span> -->
-    </h1>
-    <p>  Audio,  lyrics, and other works conjured up in radio shadows.</p>
-    <div class="links">
-      <a href="https://instagram.com/radio.skugga" target="_blank" rel="noopener noreferrer">@radio.skugga</a>
-      <a href="mailto:i@radioskugga.com">i@radioskugga.com</a>
-    </div>
+  <main class="scene">
+    <img class="scene-image" src="rivet.jpeg" width="768" height="1024" alt="Looking upward along a rusted, riveted steel bridge." />
+    <section class="card" aria-labelledby="brand">
+      <h1 class="brand" id="brand">
+        <span>Radio Skugga</span>
+        <!-- <span class="dot" aria-hidden="true"></span> -->
+      </h1>
+      <p>  Audio, lyrics, and other works conjured up in the shadows.</p>
+      <div class="links">
+        <a href="https://instagram.com/radio.skugga" target="_blank" rel="noopener noreferrer">@radio.skugga</a>
+        <a href="mailto:i@radioskugga.com">i@radioskugga.com</a>
+      </div>
+    </section>
+    <nav class="image-nav" aria-label="Section navigation preview">
+      <span class="hotspot hotspot-about" role="link" aria-disabled="true" tabindex="0"><span class="hotspot-label">About</span></span>
+      <span class="hotspot hotspot-lyrics" role="link" aria-disabled="true" tabindex="0"><span class="hotspot-label">Lyrics</span></span>
+      <span class="hotspot hotspot-audio" role="link" aria-disabled="true" tabindex="0"><span class="hotspot-label">Audio</span></span>
+    </nav>
   </main>
 </body>
 </html>
