@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Radio Skugga</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface: #1b1e22;
+      --border: #454c52;
+      --accent: #c47a4b;
+      --accent-hover: #e0a16d;
+      --link: #c6d8e2;
+      --link-hover: #eff6f9;
+      --hotspot-link-hover: #d6e0e5;
+      --audio-link: #dceaf2;
+      --audio-link-hover: #f7fafb;
+      --lyrics-link: #20343d;
+      --about-link: #563a30;
+      --muted: #b8ada0;
+      --text: #f2eadf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: start center;
+      padding: 1rem 0 2rem;
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      container-type: inline-size;
+    }
+    .scene {
+      position: relative;
+      width: min(calc(100% - 4rem), 768px, calc(75vh - 2.25rem));
+    }
+    .scene-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+    }
+    .scene-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 66%;
+    }
+    .scene-brand {
+      position: absolute;
+      z-index: 2;
+      top: 1rem;
+      left: 3.5%;
+      font-family: 'IBM Plex Sans', 'Inter', sans-serif;
+      text-align: left;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--accent-hover);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+    }
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 9999px;
+      background: var(--accent);
+    }
+    p {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .scene-brand .brand span {
+      filter: blur(0.5px);
+    }
+    .about-tagline {
+      margin: 0 0 1.25rem;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.875rem;
+    }
+    a {
+      color: var(--link);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+    a:hover {
+      color: var(--link-hover);
+      border-color: var(--link);
+    }
+    .image-nav {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 44%;
+      height: 8%;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 0.35rem;
+      color: var(--text);
+      font-family: 'IBM Plex Sans', 'Inter', sans-serif;
+      font-size: clamp(0.75rem, 1.8vw, 1rem);
+      letter-spacing: 0.14em;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      opacity: 0.8;
+      pointer-events: auto;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    button.hotspot {
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    button.hotspot:disabled {
+      cursor: default;
+    }
+    .hotspot::before {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse 40% 40% at center,
+        rgba(8, 13, 17, 0.72) 0%,
+        rgba(8, 13, 17, 0.46) 45%,
+        rgba(8, 13, 17, 0.12) 72%,
+        transparent 100%
+      );
+      content: "";
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .hotspot:hover,
+    .hotspot:focus-visible,
+    .hotspot:active {
+      color: var(--hotspot-link-hover);
+      opacity: 1;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+    .hotspot:hover::before,
+    .hotspot:focus-visible::before,
+    .hotspot:active::before {
+      opacity: 1;
+    }
+    .hotspot:focus-visible {
+      outline: none;
+    }
+    .hotspot:focus-visible .hotspot-label {
+      border-radius: 9999px;
+      outline: 1px solid currentColor;
+      outline-offset: 0.25em;
+    }
+    .hotspot-label {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      transform: perspective(100px) rotateX(24deg);
+      transform-origin: center;
+    }
+    .hotspot-about {
+      top: 49%;
+      left: 37%;
+      width: max(22%, 5.5rem);
+      height: max(6%, 2rem);
+      color: var(--about-link);
+      font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(255, 246, 226, 0.65), 0 0 8px rgba(255, 246, 226, 0.45);
+    }
+    .hotspot-about .hotspot-label {
+      transform: perspective(100px) rotateX(24deg) rotateZ(3deg);
+    }
+    .hotspot-lyrics {
+      top: 61%;
+      left: 77%;
+      width: max(26%, 6.5rem);
+      height: max(8%, 2.5rem);
+      color: var(--lyrics-link);
+      font-size: clamp(1.15rem, 2.95vw, 1.8rem);
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(244, 245, 239, 0.85), 0 0 9px rgba(244, 245, 239, 0.6);
+    }
+    .hotspot-lyrics .hotspot-label {
+      transform: perspective(100px) rotateX(24deg) rotateZ(-1.5deg);
+    }
+    .hotspot-audio {
+      top: 84%;
+      left: 57%;
+      width: max(36%, 8rem);
+      height: max(12%, 3.5rem);
+      color: var(--audio-link);
+      font-size: clamp(1.6rem, 5.2vw, 3rem);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      transition: color 0.2s ease, opacity 0.35s ease, transform 0.35s ease;
+    }
+    .hotspot-audio .hotspot-label {
+      filter: blur(0.5px);
+      transition: filter 0.2s ease;
+    }
+    .hotspot-audio:hover,
+    .hotspot-audio:focus-visible,
+    .hotspot-audio:active {
+      color: var(--audio-link-hover);
+    }
+    .hotspot-audio:hover .hotspot-label,
+    .hotspot-audio:focus-visible .hotspot-label,
+    .hotspot-audio:active .hotspot-label {
+      filter: blur(1.1px);
+    }
+    .hotspot-visuals {
+      top: 76%;
+      left: 20%;
+      width: max(26%, 6.5rem);
+      height: max(8%, 2.5rem);
+      color: var(--lyrics-link);
+      font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(255, 246, 226, 0.65), 0 0 8px rgba(255, 246, 226, 0.45);
+    }
+    .hotspot-visuals .hotspot-label {
+      transform: perspective(100px) rotateX(24deg) rotateZ(3deg);
+    }
+    .hotspot[aria-current="page"] .hotspot-label {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.35em;
+    }
+    .page-view {
+      margin-top: 1.75rem;
+    }
+    .page-view[hidden],
+    .about-detail[hidden],
+    .lyric-page[hidden] {
+      display: none;
+    }
+    .about-copy {
+      max-width: 42rem;
+      margin-bottom: 1.5rem;
+    }
+    .about-links,
+    .visual-links,
+    .audio-sections,
+    .lyrics-category-links {
+      display: flex;
+      gap: 1.5rem;
+      border-bottom: 1px solid rgba(198, 216, 226, 0.18);
+    }
+    .about-links button,
+    .visual-links button,
+    .audio-section,
+    .lyrics-toc button,
+    .lyrics-category-links button {
+      border: 0;
+      background: none;
+      color: var(--link);
+      cursor: pointer;
+      font: 500 0.95rem 'IBM Plex Sans', 'Inter', sans-serif;
+    }
+    .about-links button,
+    .visual-links button,
+    .audio-section,
+    .lyrics-toc button,
+    .lyrics-category-links button {
+      padding: 0.75rem 0 0.65rem;
+      border-bottom: 2px solid transparent;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .about-links button[aria-pressed="true"],
+    .visual-links button[aria-pressed="true"],
+    .audio-section[aria-pressed="true"],
+    .lyrics-toc button[aria-pressed="true"],
+    .lyrics-category-links button[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .about-links button:hover,
+    .visual-links button:hover,
+    .audio-section:hover,
+    .lyrics-toc button:hover,
+    .lyrics-category-links button:hover {
+      color: var(--link-hover);
+    }
+    .about-detail {
+      margin-top: 1.5rem;
+    }
+    .about-detail h3,
+    .lyric-page h3 {
+      margin: 0 0 0.75rem;
+      color: var(--text);
+      font: 500 1.2rem 'IBM Plex Sans', 'Inter', sans-serif;
+    }
+    .archive-entries {
+      display: grid;
+      gap: 1rem;
+      max-width: 44rem;
+    }
+    .archive-entries p {
+      margin: 0;
+    }
+    .gallery-image {
+      display: block;
+      width: 100%;
+      max-height: 34rem;
+      object-fit: cover;
+      object-position: center 62%;
+    }
+    .visual-gallery {
+      margin-top: 1.5rem;
+    }
+    .audio-view {
+      position: relative;
+      width: 100cqw;
+      margin-left: calc(50% - 50cqw);
+    }
+    .audio-view-note {
+      max-width: 768px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.5rem;
+    }
+    .audio-empty-state {
+      padding: 1rem 1.25rem;
+      border-left: 2px solid var(--accent);
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .lyrics-layout {
+      max-width: 42rem;
+      margin: 0 auto;
+    }
+    .lyrics-category-links {
+      max-width: 42rem;
+      margin: 0 auto 1.5rem;
+    }
+    .lyric-category-panel[hidden] {
+      display: none;
+    }
+    .words-by-me-empty {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      border-left: 2px solid var(--accent);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+    }
+    .lyrics-toc {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(198, 216, 226, 0.18);
+    }
+    .lyrics-toc ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lyrics-toc button {
+      text-transform: none;
+    }
+    .lyric-page {
+      min-height: 0;
+    }
+    .lyric-page-label {
+      margin: 0 0 0.75rem;
+      color: #747770;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .lyric-credit,
+    .lyric-copy {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .lyric-credit {
+      margin: 0 0 1rem;
+    }
+    .lyric-release-link {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding: 0.75rem;
+      border: 1px solid rgba(198, 216, 226, 0.18);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .lyric-release-link:hover {
+      border-color: var(--accent);
+    }
+    .lyric-release-link img {
+      display: block;
+      width: 5rem;
+      height: 5rem;
+      object-fit: cover;
+    }
+    .lyric-release-details {
+      display: grid;
+      gap: 0.3rem;
+    }
+    .lyric-release-details > span:not(.lyric-release-action) {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .lyric-release-action {
+      margin-top: 0.25rem;
+      color: var(--link);
+      font-size: 0.85rem;
+    }
+    .lyric-photo-placeholder {
+      min-height: 0;
+      padding: 1rem 1.25rem;
+      border-left: 2px solid var(--accent);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .lyric-stanza {
+      margin: 0 0 1.5rem;
+      font: inherit;
+      color: inherit;
+    }
+    .lyric-stanza:last-child {
+      margin-bottom: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scene-visual,
+      .scene-image,
+      .hotspot,
+      .hotspot::before,
+      .hotspot-audio .hotspot-label {
+        transition: none;
+      }
+    }
+    @media (max-width: 28rem) {
+      body { padding: 1rem 0 2rem; }
+      .scene { width: min(calc(100% - 2rem), 768px, calc(75vh - 2.25rem)); }
+      .scene-brand { top: 0.75rem; left: 3.5%; }
+      .hotspot-about { top: 63%; }
+        .hotspot-lyrics { top: 75%; }
+        .hotspot-audio { top: 90%; height: max(8%, 3rem); }
+        .scene-visual { aspect-ratio: 4 / 3; }
+      .audio-view-note { padding-right: 1rem; padding-left: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <div class="scene-visual">
+      <img class="scene-image" src="rivet.jpeg" width="768" height="1024" alt="Looking upward along a rusted, riveted steel bridge." />
+      <header class="scene-brand">
+        <h1 class="brand" id="brand">
+          <span>Radio Skugga</span>
+        </h1>
+      </header>
+      <nav class="image-nav" aria-label="Section navigation">
+        <button class="hotspot hotspot-about" type="button" data-page="about" aria-controls="about-view" aria-current="page"><span class="hotspot-label">About</span></button>
+        <button class="hotspot hotspot-lyrics" type="button" data-page="lyrics" aria-controls="lyrics-view"><span class="hotspot-label">Lyrics</span></button>
+        <button class="hotspot hotspot-visuals" type="button" data-page="visuals" aria-controls="visuals-view"><span class="hotspot-label">Visuals</span></button>
+        <button class="hotspot hotspot-audio" type="button" data-page="audio" aria-controls="audio-view"><span class="hotspot-label">Audio</span></button>
+      </nav>
+    </div>
+    <section class="page-view" id="about-view" aria-label="About">
+      <p class="about-tagline">Audio, lyrics, and other works conjured up in the shadows.</p>
+      <p class="about-copy">Radio Skugga is a return to making sound after a long hiatus—rooted in early 2000s European club nights, ambient textures, and lyric writing. This site serves as an independent home for finished tracks, works in progress, and words.</p>
+      <nav class="about-links" aria-label="About sections">
+        <button type="button" aria-controls="contact-detail" aria-pressed="false">Contact</button>
+        <button type="button" aria-controls="archive-detail" aria-pressed="false">Archive</button>
+      </nav>
+      <section class="about-detail" id="archive-detail" aria-labelledby="archive-heading" hidden>
+        <h3 id="archive-heading">Archive</h3>
+        <div class="archive-entries">
+          <p>Earlier chapters: IMLGND, Odie &amp; Ultraman, Carbon Based Lifeforms, Sync24, and Anna Segerstad.</p>
+          <p><strong>Early 2000s — IMLGND / Odie &amp; Ultraman:</strong> DJ sets in Sweden and select European rooms as IMLGND, plus smaller EDM events as Odie &amp; Ultraman.</p>
+          <p><strong>Songwriting — Carbon Based Lifeforms &amp; Sync24:</strong> Lyrics written for Carbon Based Lifeforms and Sync24. <a href="https://open.spotify.com/playlist/120rbc9em6OtJ3H6f1bli9?si=IhETp184R_eAhOKGCbh1kw" target="_blank" rel="noopener noreferrer">Open playlist on Spotify</a>.</p>
+          <p><strong>Solo credits — Anna Segerstad:</strong> 5–6 earlier tracks released under my personal name.</p>
+        </div>
+      </section>
+      <section class="about-detail" id="contact-detail" aria-label="Contact" hidden>
+        <div class="links">
+          <a href="https://instagram.com/radio.skugga" target="_blank" rel="noopener noreferrer">@radio.skugga</a>
+          <a href="mailto:i@radioskugga.com">i@radioskugga.com</a>
+        </div>
+      </section>
+    </section>
+    <section class="page-view visuals-view" id="visuals-view" aria-label="Visuals" hidden>
+      <nav class="visual-links" aria-label="Visual sections">
+        <button type="button" aria-pressed="true">Photos</button>
+      </nav>
+      <div class="visual-gallery">
+        <img class="gallery-image" src="rivet.jpeg" width="768" height="1024" alt="Looking upward along a rusted, riveted steel bridge." />
+      </div>
+    </section>
+    <section class="page-view audio-view" id="audio-view" aria-label="Audio" hidden>
+      <nav class="audio-sections" aria-label="Audio sections">
+        <button class="audio-section" type="button" data-audio-section="songs" aria-pressed="true">Songs</button>
+        <button class="audio-section" type="button" data-audio-section="samples" aria-pressed="false">Samples</button>
+      </nav>
+      <p class="audio-view-note audio-empty-state" id="songs-content">Song listings will go here.</p>
+      <p class="audio-view-note audio-empty-state" id="samples-content" hidden>Sample listings will go here.</p>
+    </section>
+    <section class="page-view lyrics-view" id="lyrics-view" aria-label="Lyrics" hidden>
+      <nav class="lyrics-category-links" aria-label="Lyrics categories">
+        <button type="button" aria-controls="lyrics-for-others" aria-pressed="true">Lyrics for others</button>
+        <button type="button" aria-controls="words-by-me" aria-pressed="false">Words by me</button>
+      </nav>
+      <section class="lyrics-layout lyric-category-panel" id="lyrics-for-others" aria-label="Lyrics for others">
+        <nav class="lyrics-toc" aria-label="Lyrics contents">
+          <ol>
+            <li><button type="button" data-lyric-page="lyric-page-1" aria-pressed="true">Right Where It Ends</button></li>
+            <li><button type="button" data-lyric-page="lyric-page-2" aria-pressed="false">Erratic Patterns</button></li>
+            <li><button type="button" data-lyric-page="lyric-page-3" aria-pressed="false">Init</button></li>
+            <li><button type="button" data-lyric-page="lyric-page-4" aria-pressed="false">White Pixels</button></li>
+            <li><button type="button" data-lyric-page="lyric-page-5" aria-pressed="false">Walk on Spheres</button></li>
+          </ol>
+        </nav>
+        <div class="lyric-pages" aria-live="polite">
+          <article class="lyric-page" id="lyric-page-1" aria-labelledby="lyric-title-1">
+            <h3 id="lyric-title-1">Right Where It Ends</h3>
+            <p class="lyric-credit">Lyrics and vocals by Anna Segerstad.</p>
+            <a class="lyric-release-link" href="https://open.spotify.com/track/5bCgbdWdQDTQUuGYoO5LdI" target="_blank" rel="noopener noreferrer">
+              <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ad0677f76f220c118226fd46" width="300" height="300" alt="Interloper album cover by Carbon Based Lifeforms" loading="lazy" />
+              <span class="lyric-release-details">
+                <strong>Carbon Based Lifeforms</strong>
+                <span>Interloper · 2010</span>
+                <span class="lyric-release-action">Open song on Spotify</span>
+              </span>
+            </a>
+            <div class="lyric-copy">
+              <p class="lyric-stanza">Bright delphic disillusions<br>
+                Paints the way, vivid grey<br>
+                Follow that, luring path<br>
+                And take the leap<br>
+                Right where it..</p>
+              <p class="lyric-stanza">Here they come, twilight times<br>
+                Prepare yourself, for the fall<br>
+                Let dark light ease the impact<br>
+                And take the leap<br>
+                Right where it ends</p>
+              <p class="lyric-stanza">Bright delphic disillusions<br>
+                Paints the way, vivid grey<br>
+                Follow that, luring path<br>
+                And take the leap<br>
+                Right where it ends</p>
+              <p class="lyric-stanza">Here they come, twilight times<br>
+                Prepare yourself, for the fall<br>
+                Let dark light ease the impact<br>
+                And take the leap<br>
+                Right where it ends</p>
+            </div>
+          </article>
+          <article class="lyric-page" id="lyric-page-2" aria-labelledby="lyric-title-2" hidden>
+            <h3 id="lyric-title-2">Erratic Patterns</h3>
+            <p class="lyric-credit">Lyrics and vocals by Anna Segerstad.</p>
+            <a class="lyric-release-link" href="https://open.spotify.com/track/718mBBzlYyX3yTlMb56Lhb" target="_blank" rel="noopener noreferrer">
+              <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c797d768e78fdd098f397cb2" width="300" height="300" alt="World of Sleepers album cover by Carbon Based Lifeforms" loading="lazy" />
+              <span class="lyric-release-details">
+                <strong>Carbon Based Lifeforms</strong>
+                <span>World of Sleepers · 2006</span>
+                <span class="lyric-release-action">Open song on Spotify</span>
+              </span>
+            </a>
+            <div class="lyric-copy">
+              <p class="lyric-stanza">Look at the pattern<br>
+                Can you see what's wrong?<br>
+                It's supposed to be perfect<br>
+                (But really it's not)<br>
+                But really it's not</p>
+              <p class="lyric-stanza">Can you find the flaws<br>
+                Hidden in structured code<br>
+                Hiding in the pattern<br>
+                In between the rows?</p>
+              <p class="lyric-stanza">Only illogics can find<br>
+                Hidden flaws in a straight logic line<br>
+                Only erratics recognize<br>
+                Errors in patterns of a perfect design<br>
+                Only illogics can find<br>
+                Hidden flaws in a straight logic line<br>
+                Only erratics recognize<br>
+                Errors in patterns of a perfect design</p>
+              <p class="lyric-stanza">Now that you know<br>
+                That something's not right<br>
+                Look at it carefully<br>
+                In pale logic light</p>
+              <p class="lyric-stanza">Don't be sorry<br>
+                If you can't recognize<br>
+                The errors and faults<br>
+                In such a perfect disguise</p>
+              <p class="lyric-stanza">Only illogics can find<br>
+                Hidden flaws in a straight logic line<br>
+                Only erratics recognize<br>
+                Errors in patterns of a perfect design<br>
+                Only illogics can find<br>
+                Hidden flaws in a straight logic line<br>
+                Only erratics recognize<br>
+                Errors in patterns of a perfect design</p>
+            </div>
+          </article>
+          <article class="lyric-page" id="lyric-page-3" aria-labelledby="lyric-title-3" hidden>
+            <h3 id="lyric-title-3">Init</h3>
+            <p class="lyric-credit">Lyrics and vocals by Anna Segerstad.</p>
+            <a class="lyric-release-link" href="https://open.spotify.com/track/1dWLR1tMcZ0jOpc3L4nxjU" target="_blank" rel="noopener noreferrer">
+              <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ad0677f76f220c118226fd46" width="300" height="300" alt="Interloper album cover by Carbon Based Lifeforms" loading="lazy" />
+              <span class="lyric-release-details">
+                <strong>Carbon Based Lifeforms</strong>
+                <span>Interloper · 2010</span>
+                <span class="lyric-release-action">Open song on Spotify</span>
+              </span>
+            </a>
+            <div class="lyric-copy">
+              <p class="lyric-stanza">Slowly, she lifts her head, from the pillow of winter boredom<br>
+                Rigidly, she rises from her icy grave<br>
+                With light in her eyes<br>
+                And fight in her fists<br>
+                She commences the winter war<br>
+                And as the ice welks away<br>
+                The spring queen will take over</p>
+            </div>
+          </article>
+          <article class="lyric-page" id="lyric-page-4" aria-labelledby="lyric-title-4" hidden>
+            <h3 id="lyric-title-4">White Pixels</h3>
+            <p class="lyric-credit">Lyrics and vocals by Anna Segerstad.</p>
+            <a class="lyric-release-link" href="https://open.spotify.com/track/2i9h9bZf22aOptldhPFahQ" target="_blank" rel="noopener noreferrer">
+              <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ab7faa8a9aa085095f0c5a18" width="300" height="300" alt="Source album cover by Sync24 and Anna Segerstad" loading="lazy" />
+              <span class="lyric-release-details">
+                <strong>Sync24, Anna Segerstad</strong>
+                <span>Source · 2007</span>
+                <span class="lyric-release-action">Open song on Spotify</span>
+              </span>
+            </a>
+            <div class="lyric-copy">
+              <p class="lyric-stanza">The shadow of earth<br>
+                Can't block the cosmic radiation<br>
+                White pixels<br>
+                Shimmering as dying stars<br>
+                Like thin smoke<br>
+                Trailing through memory of someone still alive<br>
+                Even now<br>
+                White does not equal death</p>
+            </div>
+          </article>
+          <article class="lyric-page" id="lyric-page-5" aria-labelledby="lyric-title-5" hidden>
+            <h3 id="lyric-title-5">Walk on Spheres</h3>
+            <p class="lyric-credit">Lyrics and vocals by Anna Segerstad.</p>
+            <a class="lyric-release-link" href="https://open.spotify.com/track/6610WRMcI7jRHt0WxlKQAX" target="_blank" rel="noopener noreferrer">
+                <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ab7faa8a9aa085095f0c5a18" width="300" height="300" alt="Source album cover by Sync24, Anna Segerstad, and Daniel Vadestrid" loading="lazy" />
+                <span class="lyric-release-details">
+                  <strong>Sync24, Anna Segerstad, Daniel Vadestrid</strong>
+                  <span>Source · 2007</span>
+                  <span class="lyric-release-action">Open song on Spotify</span>
+                </span>
+            </a>
+            <div class="lyric-copy">
+                <p class="lyric-stanza">A journey in hyper velocity<br>
+                  A repose entirely without fear<br>
+                  In a state of total tranquility<br>
+                  Protected by eyes and steel<br>
+                  Feel the speed of light years<br>
+                  This is how we travel asleep<br>
+                  This is the walk on spheres</p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="lyric-category-panel" id="words-by-me" aria-label="Words by me" hidden>
+        <p class="words-by-me-empty">Your words will go here.</p>
+      </section>
+    </section>
+  </main>
+  <script>
+    const pageButtons = document.querySelectorAll(".image-nav [data-page]");
+    const pageViews = document.querySelectorAll(".page-view");
+
+    pageButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedPage = button.dataset.page;
+        pageButtons.forEach((pageButton) => {
+          if (pageButton === button) {
+            pageButton.setAttribute("aria-current", "page");
+          } else {
+            pageButton.removeAttribute("aria-current");
+          }
+        });
+        pageViews.forEach((view) => {
+          view.hidden = view.id !== `${selectedPage}-view`;
+        });
+      });
+    });
+
+    const aboutButtons = document.querySelectorAll(".about-links button");
+    aboutButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedDetail = button.getAttribute("aria-controls");
+        aboutButtons.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        document.querySelectorAll(".about-detail").forEach((detail) => {
+          detail.hidden = detail.id !== selectedDetail;
+        });
+      });
+    });
+
+    document.querySelectorAll(".audio-section").forEach((section) => {
+      section.addEventListener("click", () => {
+        document.querySelectorAll(".audio-section").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === section));
+        });
+        document.querySelector("#songs-content").hidden = section.dataset.audioSection !== "songs";
+        document.querySelector("#samples-content").hidden = section.dataset.audioSection !== "samples";
+      });
+    });
+
+    document.querySelectorAll(".lyrics-toc button").forEach((entry) => {
+      entry.addEventListener("click", () => {
+        document.querySelectorAll(".lyrics-toc button").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === entry));
+        });
+        document.querySelectorAll(".lyric-page").forEach((page) => {
+          page.hidden = page.id !== entry.dataset.lyricPage;
+        });
+      });
+    });
+
+    document.querySelectorAll(".lyrics-category-links button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedPanel = button.getAttribute("aria-controls");
+        document.querySelectorAll(".lyrics-category-links button").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        document.querySelectorAll(".lyric-category-panel").forEach((panel) => {
+          panel.hidden = panel.id !== selectedPanel;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
